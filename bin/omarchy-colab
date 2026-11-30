@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
+# Find the Python interpreter that has google-colab-cli installed (works with uv, pipx, pip, or venvs).
+COLAB_PY=""
+COLAB_BIN="$(command -v colab 2>/dev/null || true)"
+if [[ -z "$COLAB_BIN" && -x "$HOME/.local/bin/colab" ]]; then
+  COLAB_BIN="$HOME/.local/bin/colab"
+fi
+
+if [[ -n "$COLAB_BIN" && -r "$COLAB_BIN" ]]; then
+  first_line="$(head -n 1 "$COLAB_BIN" 2>/dev/null || true)"
+  if [[ "$first_line" == '#!'* ]]; then
+    shebang="${first_line#\#!}"
+    shebang="${shebang#"${shebang%%[![:space:]]*}"}"
+    interp="${shebang%%[[:space:]]*}"
+    if [[ -n "$interp" && -x "$interp" && "$(basename "$interp")" == python* ]]; then
+      COLAB_PY="$interp"
+    fi
+  fi
+fi
+
+if [[ -z "$COLAB_PY" && -x "$HOME/.local/share/uv/tools/google-colab-cli/bin/python" ]]; then
+  COLAB_PY="$HOME/.local/share/uv/tools/google-colab-cli/bin/python"
+fi
+
+if [[ -n "$COLAB_PY" ]]; then
+  exec "$COLAB_PY" "$DIR/colab_bridge.py" "$@"
+else
+  exec python3 "$DIR/colab_bridge.py" "$@"
+fi

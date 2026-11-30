@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "yosoymario.colab",
+  "name": "Google Colab",
+  "version": "1.0.0",
+  "author": "yosoymario",
+  "description": "Monitor Google Colab sessions, GPU/VRAM telemetry, running AI models, and compute units from the Omarchy bar",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "Colab",
+    "description": "Active Google Colab sessions, GPU/VRAM, running models, and compute units",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "autoRefresh": false,
+      "refreshSeconds": 60,
+      "showGpuLabel": true
+    },
+    "schema": [
+      {
+        "key": "autoRefresh",
+        "type": "boolean",
+        "label": "Background status refresh"
+      },
+      {
+        "key": "refreshSeconds",
+        "type": "number",
+        "label": "Background poll interval (seconds)"
+      },
+      {
+        "key": "showGpuLabel",
+        "type": "boolean",
+        "label": "Show active GPU name in bar"
+      }
+    ]
+  }
+}
